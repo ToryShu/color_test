@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Kolorów RIASEC - Znajdź swoje studia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Cinzel:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --accent: #a855f7;
+            --bg-dark: #000000;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Mesh Gradient Background */
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(79, 70, 229, 0.1) 0px, transparent 50%);
+            background-color: var(--bg-dark);
+        }
+
+        .mesh-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.4;
+            animation: move-blob 20s infinite alternate;
+        }
+
+        @keyframes move-blob {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(100px, 50px) scale(1.1);
+            }
+        }
+
+        #app-container {
+            position: relative;
+            z-index: 10;
+            width: 95% !important;
+            max-width: 900px !important;
+            margin: 2rem auto;
+            min-height: auto;
+            padding: 8rem 2rem !important;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #app-container.mystical-container {
+            background: #000 !important;
+            border-radius: 50% !important;
+            animation: morph-cloud 12s ease-in-out infinite !important;
+        }
+
+        /* Iridescent Wave Glow - Universal */
+        #app-container.mystical-container::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            background: linear-gradient(90deg,
+                    #ff00ea, #00d2ff, #2bff00, #fffb00, #ff7300, #ff00ea,
+                    #00d2ff, #2bff00, #fffb00, #ff7300, #ff00ea);
+            background-size: 800% 100%;
+            z-index: -1;
+            filter: blur(60px);
+            opacity: 0.85;
+            animation: cloud-wave 12s linear infinite;
+            border-radius: inherit;
+        }
+
+        /* Animated White Border Sweep - Universal */
+        #app-container.mystical-container.with-rim::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(90deg,
+                    rgba(255, 255, 255, 0.1) 0%,
+                    rgba(255, 255, 255, 1) 50%,
+                    rgba(255, 255, 255, 0.1) 100%);
+            background-size: 200% 100%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 5;
+            animation: border-sweep 6s linear infinite;
+        }
+
+        @keyframes border-sweep {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        @keyframes morph-cloud {
+            0% {
+                border-radius: 65% 35% 65% 35% / 45% 55% 45% 55%;
+            }
+
+            50% {
+                border-radius: 35% 65% 35% 65% / 55% 45% 55% 45%;
+            }
+
+            100% {
+                border-radius: 65% 35% 65% 35% / 45% 55% 45% 55%;
+            }
+        }
+
+        @keyframes cloud-wave {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .font-mystical {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .hidden-step {
+            display: none !important;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+        }
+
+        .active-step {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .color-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .color-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .color-card.selected {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .mystical-aura {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .color-card:hover .mystical-aura,
+        .color-card.selected .mystical-aura {
+            opacity: 1;
+        }
+
+        .loader-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--primary);
+            width: 50px;
+            height: 50px;
+            animation: spin 1s ease-in-out infinite;
+            border-radius: 50%;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-premium {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow-white {
+            background: transparent !important;
+            border: 2px solid rgba(255, 255, 255, 0.8) !important;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+            transition: all 0.4s ease !important;
+        }
+
+        .btn-glow-white:hover {
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.6) !important;
+            transform: scale(1.05) !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+
+        .btn-premium:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-premium:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center">
+    <header class="p-6 flex justify-between items-center relative z-20"></header>
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div id="app-container">
+            <!-- View 1: Landing Page -->
+            <div id="view-landing" class="view-step active-step flex-col items-center space-y-12 text-center pt-8">
+                <div class="space-y-4">
+                    <h1
+                        class="text-4xl md:text-5xl font-mystical text-white leading-snug drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+                        Odkryj swoją<br>przyszłość</h1>
+                </div>
+
+                <button onclick="startTest()"
+                    class="btn-glow-white px-12 py-5 text-white font-mystical font-bold rounded-2xl flex items-center gap-3 group text-base mx-auto tracking-[0.2em]">
+                    <span>Rozpocznij test</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- View 2: Preferred Colors -->
+            <div id="view-preferred" class="view-step hidden-step space-y-8">
+                <div class="text-center space-y-2">
+                    <p class="text-blue-600 font-semibold text-sm uppercase tracking-widest">Krok 1 z 2</p>
+                    <h2 class="text-3xl font-bold text-slate-900">Wybierz 3 kolory</h2>
+                    <p class="text-slate-600">Które z nich najbardziej do Ciebie pasują?</p>
+                </div>
+
+                <div id="preferred-colors-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- JS will render color cards here -->
+                </div>
+
+                <div class="flex justify-between items-center pt-8 border-t border-slate-100">
+                    <p id="preferred-counter" class="text-sm font-medium text-slate-500">Wybrano: 0 z 3</p>
+                    <button id="btn-next-step" disabled onclick="goToNegativeStep()"
+                        class="px-8 py-3 bg-slate-200 text-slate-400 font-semibold rounded-xl transition-all cursor-not-allowed">
+                        Dalej
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 3: Negative Colors -->
+            <div id="view-negative" class="view-step hidden-step space-y-8">
+                <div class="text-center space-y-2">
+                    <p class="text-blue-600 font-semibold text-sm uppercase tracking-widest">Krok 2 z 2</p>
+                    <h2 class="text-3xl font-bold text-slate-900">Wybierz 2 kolory</h2>
+                    <p class="text-slate-600">Które najmniej odzwierciedlają Twoją osobowość?</p>
+                </div>
+
+                <div id="negative-colors-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- JS will render color cards here -->
+                </div>
+
+                <div class="flex justify-between items-center pt-8 border-t border-slate-100">
+                    <p id="negative-counter" class="text-sm font-medium text-slate-500">Wybrano: 0 z 2</p>
+                    <button id="btn-finish-test" disabled onclick="processResults()"
+                        class="px-8 py-3 bg-slate-200 text-slate-400 font-semibold rounded-xl transition-all cursor-not-allowed">
+                        Zakończ test
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 4: Loading Screen -->
+            <div id="view-loading" class="view-step hidden-step text-center space-y-6 py-12">
+                <div class="flex justify-center">
+                    <div class="loader-spinner"></div>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold text-slate-900">Analizujemy Twój profil...</h3>
+                    <p class="text-slate-500">Dopasowujemy kierunki studiów do Twoich kolorów.</p>
+                </div>
+            </div>
+
+            <!-- View 5: Results Page -->
+            <div id="view-results" class="view-step hidden-step space-y-12">
+                <!-- User Profile Header -->
+                <div class="text-center space-y-8">
+                    <div class="inline-flex flex-col items-center">
+                        <div id="result-colors-badge" class="flex -space-x-4 mb-6">
+                            <!-- JS renders badges -->
+                        </div>
+                        <p class="text-white/60 font-bold tracking-[0.2em] text-xs uppercase font-mystical">Twój Profil
+                            Ekspercki
+                        </p>
+                        <h2 class="text-6xl font-black text-gradient font-mystical" id="result-code">XYZ</h2>
+                    </div>
+
+                    <div class="max-w-xl mx-auto">
+                        <p id="result-description" class="text-xl text-slate-300 leading-relaxed font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Strengths -->
+                <div class="bg-white/5 rounded-3xl p-8 border border-white/10 shadow-xl">
+                    <h3
+                        class="text-2xl font-bold text-white mb-6 flex items-center gap-3 font-mystical uppercase tracking-wider">
+                        <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white/80" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z">
+                                </path>
+                            </svg>
+                        </div>
+                        Kluczowe Predyspozycje
+                    </h3>
+                    <ul id="result-strengths" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- JS renders strengths -->
+                    </ul>
+                </div>
+
+                <div class="space-y-8 mt-12">
+                    <h3 class="text-3xl font-bold text-white px-2 font-mystical uppercase tracking-wider">Kierunki
+                        rekomendowane</h3>
+                    <div id="programs-list" class="space-y-6">
+                        <!-- JS renders programs -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-6 justify-center pt-10">
+                    <button onclick="restartTest()"
+                        class="px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-3 border border-white/10">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                            </path>
+                        </svg>
+                        Test Ponownie
+                    </button>
+                    <button id="btn-save-pdf" onclick="saveAsPDF()"
+                        class="btn-premium px-8 py-4 text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4">
+                            </path>
+                        </svg>
+                        Eksportuj PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-8 text-center text-slate-400 text-sm">
+        <p>&copy; 2026 Test Kolorów RIASEC | Twoja edukacyjna ścieżka</p>
+    </footer>
+
+    <script>
+        /**
+         * RIASEC Color Test - Core Logic & UI Handling
+         */
+
+        // --- Data Structures ---
+
+        const RIASEC_COLORS = [
+            { id: 'R', name: 'Pomarańczowy', hex: '#f97316', type: 'Realistic', slogan: 'Działaj i buduj', colorClass: 'bg-orange-500' },
+            { id: 'I', name: 'Niebieski', hex: '#3b82f6', type: 'Investigative', slogan: 'Odkrywaj i analizuj', colorClass: 'bg-blue-500' },
+            { id: 'A', name: 'Fioletowy', hex: '#a855f7', type: 'Artistic', slogan: 'Twórz i wyrażaj', colorClass: 'bg-purple-500' },
+            { id: 'S', name: 'Zielony', hex: '#22c55e', type: 'Social', slogan: 'Pomagaj i inspiruj', colorClass: 'bg-green-500' },
+            { id: 'E', name: 'Czerwony', hex: '#ef4444', type: 'Enterprising', slogan: 'Lideruj i decyduj', colorClass: 'bg-red-500' },
+            { id: 'C', name: 'Szary', hex: '#64748b', type: 'Conventional', slogan: 'Porządkuj i planuj', colorClass: 'bg-slate-500' }
+        ];
+
+        const STUDY_PROGRAMS = [
+            { name: 'Analityka danych w biznesie', profile: ['I', 'C', 'E'], description: 'Analizuj dane rynkowe i wyciągaj wnioski biznesowe.', faculty: 'Wydział Zarządzania', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/analityka-danych-w-biznesie/' },
+            { name: 'Cyberbezpieczeństwo', profile: ['I', 'C', 'R'], description: 'Chroń systemy informatyczne przed atakami.', faculty: 'Wydział Informatyki', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/cyberbezpieczenstwo/' },
+            { name: 'Fizjoterapia', profile: ['S', 'R', 'I'], description: 'Pomagaj pacjentom odzyskać sprawność fizyczną.', faculty: 'Wydział Medyczny', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/fizjoterapia/' },
+            { name: 'Grafika komputerowa i produkcja multimedialna', profile: ['A', 'I', 'E'], description: 'Projektuj wizualnie i twórz treści cyfrowe.', faculty: 'Wydział Sztuki', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/grafika-komputerowa-i-produkcja-multimedialna/' },
+            { name: 'Informatyka', profile: ['I', 'C', 'R'], description: 'Twórz oprogramowanie i systemy komputerowe.', faculty: 'Wydział Informatyki', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/informatyka/' },
+            { name: 'Kosmetologia', profile: ['S', 'R', 'A'], description: 'Dbaj o urodę i zdrowie skóry pacjentów.', faculty: 'Wydział Medyczny', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/kosmetologia/' },
+            { name: 'Logistyka', profile: ['C', 'E', 'R'], description: 'Zarządzaj łańcuchem dostaw i transportem.', faculty: 'Wydział Ekonomiczny', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/logistyka/' },
+            { name: 'Marketing i nowe media', profile: ['E', 'A', 'S'], description: 'Twórz kampanie i buduj marki w sieci.', faculty: 'Wydział Komunikacji', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/marketing-i-nowe-media/' },
+            { name: 'Pielęgniarstwo', profile: ['S', 'R', 'I'], description: 'Zapewnij profesjonalną opiekę medyczną.', faculty: 'Wydział Medyczny', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/pielegniarstwo/' },
+            { name: 'Programowanie i projektowanie gier i efektów specjalnych', profile: ['A', 'I', 'R'], description: 'Twórz wirtualne światy i mechaniki gier.', faculty: 'Wydział Informatyki/Sztuki', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/projektowanie-gier-i-efektow-specjalnych/' },
+            { name: 'Transport, spedycja i obsługa celna', profile: ['C', 'E', 'R'], description: 'Planuj i organizuj przewóz towarów na skalę globalną.', faculty: 'Wydział Ekonomiczny', url: 'https://wsiz.edu.pl/dla-kandydata/studia-1-stopnia/transport-spedycja-i-obsluga-celna/' }
+        ];
+
+        const PROFILE_DESCRIPTIONS = {
+            'R': 'Jesteś osobą realistyczną. Lubisz konkretne zadania, pracę z narzędziami i tworzenie fizycznych efektów.',
+            'I': 'Jesteś badaczem. Cechuje Cię ciekawość, analityczne myślenie i chęć rozwiązywania złożonych problemów.',
+            'A': 'Jesteś artystą. Cenisz kreatywność, niezależność i możliwość wyrażania siebie poprzez różne formy.',
+            'S': 'Jesteś społecznikiem. Twoją pasją jest pomaganie innym, nauczanie i budowanie relacji międzyludzkich.',
+            'E': 'Jesteś przedsiębiorcą. Masz cechy lidera, potrafisz przekonywać অন্যদের i dążysz do realizacji celów.',
+            'C': 'Jesteś tradycjonalistą. Lubisz porządek, jasne procedury, planowanie i pracę z danymi.'
+        };
+
+        const PROFILE_STRENGTHS = {
+            'R': ['Zdolności techniczne', 'Praktyczne podejście', 'Wytrwałość', 'Dobra koordynacja'],
+            'I': ['Logiczne myślenie', 'Dociekliwość', 'Samodzielność', 'Precyzja'],
+            'A': ['Wyobraźnia', 'Intuicja', 'Oryginalność', 'Wrażliwość estetyczna'],
+            'S': ['Empatia', 'Komunikatywność', 'Cierpliwość', 'Umiejętność słuchania'],
+            'E': ['Pewność siebie', 'Energia', 'Zdolności krasomówcze', 'Inicjatywa'],
+            'C': ['Zorganizowanie', 'Rzetelność', 'Dbałość o szczegóły', 'Systematyczność']
+        };
+
+        // --- State Management ---
+
+        let state = {
+            preferred: [],
+            negative: [],
+            profileCode: '',
+            scores: {} // { 'R': 3, 'I': 0, ... }
+        };
+
+        // --- Initialization ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize with the landing page
+            showView('view-landing');
+            console.log('RIASEC App Initialized');
+        });
+
+        // --- Navigation Functions ---
+
+        function showView(viewId) {
+            document.querySelectorAll('.view-step').forEach(v => {
+                v.classList.remove('active-step');
+                v.classList.add('hidden-step');
+            });
+
+            const target = document.getElementById(viewId);
+            const container = document.getElementById('app-container');
+
+            // Always apply mystical style (glow/circle)
+            container.classList.add('mystical-container');
+
+            // Toggle iridescent rim ONLY on landing page
+            if (viewId === 'view-landing') {
+                container.classList.add('with-rim');
+            } else {
+                container.classList.remove('with-rim');
+            }
+
+            target.classList.remove('hidden-step');
+            setTimeout(() => target.classList.add('active-step'), 50);
+        }
+
+        function startTest() {
+            renderColorGrid('preferred-colors-grid', 'preferred', 3);
+            updateGridUI('preferred-colors-grid', 'preferred', 3);
+            showView('view-preferred');
+        }
+
+        function goToNegativeStep() {
+            renderColorGrid('negative-colors-grid', 'negative', 2);
+            updateGridUI('negative-colors-grid', 'negative', 2);
+            showView('view-negative');
+        }
+
+        function processResults() {
+            showView('view-loading');
+
+            // Calculate profile
+            calculateProfile();
+
+            // Simulate loading for 1.5 seconds
+            setTimeout(() => {
+                renderResults();
+                showView('view-results');
+            }, 1500);
+        }
+
+        function restartTest() {
+            state = { preferred: [], negative: [], profileCode: '', scores: {} };
+            showView('view-landing');
+        }
+
+        // --- Logic Functions ---
+
+        function toggleColorSelection(colorId, pool, limit, gridId) {
+            const list = state[pool];
+            const index = list.indexOf(colorId);
+
+            if (index > -1) {
+                list.splice(index, 1);
+            } else if (list.length < limit) {
+                // Check if color is already in preferred when selecting negative
+                if (pool === 'negative' && state.preferred.includes(colorId)) return;
+                list.push(colorId);
+            }
+
+            // Update UI
+            updateGridUI(gridId, pool, limit);
+        }
+
+        function updateGridUI(gridId, pool, limit) {
+            const grid = document.getElementById(gridId);
+            const counter = document.getElementById(`${pool}-counter`);
+            const btnId = pool === 'preferred' ? 'btn-next-step' : 'btn-finish-test';
+            const btn = document.getElementById(btnId);
+
+            // Update counter
+            counter.innerText = `Wybrano: ${state[pool].length} z ${limit}`;
+
+            // Update cards visual state
+            grid.querySelectorAll('.color-card').forEach(card => {
+                const id = card.dataset.id;
+                const colorData = RIASEC_COLORS.find(c => c.id === id);
+
+                if (state[pool].includes(id)) {
+                    card.classList.add('selected');
+                    // Apply dynamic border and glow
+                    card.style.borderColor = colorData.hex;
+                    card.style.boxShadow = `0 0 15px -3px ${colorData.hex}80, 0 4px 6px -2px ${colorData.hex}40`;
+                    card.style.transform = 'scale(1.02) translateY(-4px)';
+                } else {
+                    card.classList.remove('selected');
+                    // Reset styles
+                    card.style.borderColor = '';
+                    card.style.boxShadow = '';
+                    card.style.transform = '';
+                }
+            });
+
+            // Enable/Disable Next button
+            if (state[pool].length === limit) {
+                btn.disabled = false;
+                btn.classList.remove('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+                btn.classList.add('bg-slate-900', 'text-white', 'hover:bg-slate-800', 'cursor-pointer');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+                btn.classList.remove('bg-slate-900', 'text-white', 'hover:bg-slate-800', 'cursor-pointer');
+            }
+        }
+
+        function calculateProfile() {
+            // Reset scores
+            const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+
+            // Preferred: +3 points
+            state.preferred.forEach(id => scores[id] += 3);
+
+            // Negative: -1 point
+            state.negative.forEach(id => scores[id] -= 1);
+
+            state.scores = scores;
+
+            // Sort descending by score
+            const sorted = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+
+            // Top 3 forms the profile
+            state.topThree = sorted.slice(0, 3);
+            state.profileCode = state.topThree.join('-');
+        }
+
+        function getMatchScore(programProfile) {
+            let score = 0;
+            const userProfile = state.topThree; // ['I', 'A', 'E']
+
+            // programProfile example: ['I', 'C', 'E']
+            programProfile.forEach((letter, index) => {
+                if (userProfile[index] === letter) {
+                    score += 3; // Same letter same position
+                } else if (userProfile.includes(letter)) {
+                    score += 1; // Same letter different position
+                }
+            });
+
+            return score;
+        }
+
+        // --- Rendering Functions ---
+
+        function renderColorGrid(gridId, pool, limit) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = '';
+
+            RIASEC_COLORS.forEach(color => {
+                const isDisabled = (pool === 'negative' && state.preferred.includes(color.id));
+
+                const card = document.createElement('div');
+                card.className = `color-card p-6 rounded-3xl flex flex-col items-center gap-4 cursor-pointer transition-all ${isDisabled ? 'opacity-20 grayscale cursor-not-allowed' : 'hover:scale-105 active:scale-95'}`;
+                card.dataset.id = color.id;
+
+                if (!isDisabled) {
+                    card.onclick = () => toggleColorSelection(color.id, pool, limit, gridId);
+                }
+
+                card.innerHTML = `
+            <div class="mystical-aura"></div>
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-black shadow-lg relative overflow-hidden" style="background: ${color.hex}">
+                <div class="absolute inset-0 bg-white/10 animate-pulse"></div>
+                <span class="relative z-10">${color.id}</span>
+            </div>
+            <div class="text-center space-y-1 relative z-10">
+                <p class="font-bold text-white text-lg">${color.name}</p>
+                <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest">${color.slogan}</p>
+            </div>
+        `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function renderResults() {
+            // Code
+            document.getElementById('result-code').innerText = state.profileCode;
+
+            // Badges
+            const badgeContainer = document.getElementById('result-colors-badge');
+            badgeContainer.innerHTML = '';
+            state.topThree.forEach(id => {
+                const color = RIASEC_COLORS.find(c => c.id === id);
+                const badge = document.createElement('div');
+                badge.className = `w-12 h-12 rounded-full border-4 border-white ${color.colorClass} flex items-center justify-center text-white font-bold text-base shadow-lg transition-transform hover:scale-110`;
+                badge.innerText = id;
+                badgeContainer.appendChild(badge);
+            });
+
+            // Description
+            const primaryType = state.topThree[0];
+            document.getElementById('result-description').innerText = PROFILE_DESCRIPTIONS[primaryType] || 'Twój profil wskazuje na unikalną mieszankę cech.';
+
+            // Strengths
+            const strengthsList = document.getElementById('result-strengths');
+            strengthsList.innerHTML = '';
+            const strengths = PROFILE_STRENGTHS[primaryType] || [];
+            strengths.forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-3 text-slate-300 py-2 font-medium';
+                li.innerHTML = `
+            <div class="w-5 h-5 rounded-md bg-green-500/10 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            ${s}
+        `;
+                strengthsList.appendChild(li);
+            });
+
+            // Programs
+            const programsList = document.getElementById('programs-list');
+            programsList.innerHTML = '';
+
+            // Calculate matches and sort
+            const scoredPrograms = STUDY_PROGRAMS.map(p => ({
+                ...p,
+                score: getMatchScore(p.profile)
+            })).sort((a, b) => b.score - a.score).slice(0, 5);
+
+            scoredPrograms.forEach(p => {
+                // Match percentage (max score is 9: 3*3)
+                const matchPercent = Math.round((p.score / 9) * 100);
+
+                const card = document.createElement('div');
+                card.className = 'bg-white/5 p-8 rounded-[2rem] border border-white/5 hover:border-white/10 transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-6 group relative overflow-hidden';
+                card.innerHTML = `
+            <div class="space-y-3 flex-grow relative z-10">
+                <div class="flex items-center gap-4">
+                    <span class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${matchPercent}% dopasowania</span>
+                    <span class="text-xs text-slate-500 font-bold uppercase tracking-wider">${p.faculty}</span>
+                </div>
+                <h4 class="text-2xl font-extrabold text-white group-hover:text-indigo-400 transition-colors">${p.name}</h4>
+                <p class="text-base text-slate-400 max-w-md font-medium leading-relaxed">${p.description}</p>
+            </div>
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="w-full md:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white text-sm font-bold rounded-xl text-center transition-all border border-white/10 hover:border-white/20 relative z-10">
+                Szczegóły Kursu
+            </a>
+            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 transition-all"></div>
+        `;
+                programsList.appendChild(card);
+            });
+        }
+
+        // --- Extras ---
+
+        function saveAsPDF() {
+            window.print();
+        }
+    </script>
+</body>
+
+</html>

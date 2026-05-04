@@ -29,7 +29,6 @@
             flex-direction: column;
         }
 
-        /* Mesh Gradient Background */
         .mesh-gradient {
             display: none;
         }
@@ -62,7 +61,6 @@
             justify-content: center;
         }
 
-        /* Removed mystical effects as per user request for universal square look */
         #app-container.mystical-container,
         #app-container.mystical-container.with-rim,
         #app-container.mystical-container::before,
@@ -228,7 +226,6 @@
 
     <main class="flex-grow flex items-start justify-center p-4 pt-8">
         <div id="app-container" class="container">
-            <!-- View 1: Landing Page -->
             <div id="view-landing" class="view-step active-step flex-col items-center space-y-12 text-center pt-8">
                 <div class="space-y-4">
                     <h1 class="text-5xl md:text-7xl drop-shadow-[0_0_20px_rgba(211,150,140,0.1)]"
@@ -248,7 +245,6 @@
                 </button>
             </div>
 
-            <!-- View 2: Preferred Colors -->
             <div id="view-preferred" class="view-step hidden-step space-y-4">
                 <div class="text-center space-y-2">
                     <p class="text-[#7D3722]/80 font-bold text-sm uppercase tracking-widest">Krok 1 z 2</p>
@@ -257,7 +253,6 @@
                 </div>
 
                 <div id="preferred-colors-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <!-- JS will render color cards here -->
                 </div>
 
                 <div class="flex justify-between items-center pt-8 border-t border-[#D1BEAF]">
@@ -269,7 +264,6 @@
                 </div>
             </div>
 
-            <!-- View 3: Negative Colors -->
             <div id="view-negative" class="view-step hidden-step space-y-4">
                 <div class="text-center space-y-2">
                     <p class="text-[#7D3722]/80 font-bold text-sm uppercase tracking-widest">Krok 2 z 2</p>
@@ -278,7 +272,6 @@
                 </div>
 
                 <div id="negative-colors-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <!-- JS will render color cards here -->
                 </div>
 
                 <div class="flex justify-between items-center pt-8 border-t border-[#D1BEAF]">
@@ -290,7 +283,6 @@
                 </div>
             </div>
 
-            <!-- View 4: Loading Screen -->
             <div id="view-loading" class="view-step hidden-step text-center space-y-6 py-12">
                 <div class="flex justify-center">
                     <div class="loader-spinner"></div>
@@ -301,13 +293,10 @@
                 </div>
             </div>
 
-            <!-- View 5: Results Page -->
             <div id="view-results" class="view-step hidden-step space-y-8">
-                <!-- User Profile Header -->
                 <div class="text-center space-y-8">
                     <div class="inline-flex flex-col items-center">
                         <div id="result-colors-badge" class="flex -space-x-4 mb-6">
-                            <!-- JS renders badges -->
                         </div>
                         <p class="font-bold tracking-[0.2em] text-xs uppercase font-mystical opacity-60 text-[#442318]">
                             Twój Profil
@@ -322,7 +311,6 @@
                     </div>
                 </div>
 
-                <!-- Strengths -->
                 <div class="bg-[#D1BEAF]/30 rounded-3xl p-8 border border-[#442318]/10 shadow-xl">
                     <h3
                         class="text-2xl font-bold text-[#442318] mb-6 flex items-center gap-3 font-mystical uppercase tracking-wider">
@@ -336,7 +324,6 @@
                         Kluczowe Predyspozycje
                     </h3>
                     <ul id="result-strengths" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
-                        <!-- JS renders strengths -->
                     </ul>
                 </div>
 
@@ -344,7 +331,6 @@
                     <h3 class="text-3xl font-bold px-2 font-mystical uppercase tracking-wider text-[#442318]">Kierunki
                         rekomendowane</h3>
                     <div id="programs-list" class="space-y-6">
-                        <!-- JS renders programs -->
                     </div>
                 </div>
 
@@ -377,11 +363,6 @@
     </footer>
 
     <script>
-        /**
-         * RIASEC Color Test - Core Logic & UI Handling
-         */
-
-        // --- Data Structures ---
 
         const RIASEC_COLORS = [
             { id: 'R', name: 'Pomarańczowy', hex: '#f97316', type: 'Realistic', slogan: 'Działaj i buduj', colorClass: 'bg-orange-500' },
@@ -424,24 +405,19 @@
             'C': ['Zorganizowanie', 'Rzetelność', 'Dbałość o szczegóły', 'Systematyczność']
         };
 
-        // --- State Management ---
 
         let state = {
             preferred: [],
             negative: [],
             profileCode: '',
-            scores: {} // { 'R': 3, 'I': 0, ... }
+            scores: {} 
         };
 
-        // --- Initialization ---
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Initialize with the landing page
             showView('view-landing');
             console.log('RIASEC App Initialized');
         });
-
-        // --- Navigation Functions ---
 
         function showView(viewId) {
             document.querySelectorAll('.view-step').forEach(v => {
@@ -452,7 +428,6 @@
             const target = document.getElementById(viewId);
             const container = document.getElementById('app-container');
 
-            // Container always uses the .container style now
             container.classList.remove('with-rim');
             container.classList.remove('mystical-container');
 
@@ -474,11 +449,7 @@
 
         function processResults() {
             showView('view-loading');
-
-            // Calculate profile
             calculateProfile();
-
-            // Simulate loading for 1.5 seconds
             setTimeout(() => {
                 renderResults();
                 showView('view-results');
@@ -490,8 +461,6 @@
             showView('view-landing');
         }
 
-        // --- Logic Functions ---
-
         function toggleColorSelection(colorId, pool, limit, gridId) {
             const list = state[pool];
             const index = list.indexOf(colorId);
@@ -499,12 +468,9 @@
             if (index > -1) {
                 list.splice(index, 1);
             } else if (list.length < limit) {
-                // Check if color is already in preferred when selecting negative
                 if (pool === 'negative' && state.preferred.includes(colorId)) return;
                 list.push(colorId);
             }
-
-            // Update UI
             updateGridUI(gridId, pool, limit);
         }
 
@@ -514,30 +480,25 @@
             const btnId = pool === 'preferred' ? 'btn-next-step' : 'btn-finish-test';
             const btn = document.getElementById(btnId);
 
-            // Update counter
             counter.innerText = `Wybrano: ${state[pool].length} z ${limit}`;
 
-            // Update cards visual state
             grid.querySelectorAll('.color-card').forEach(card => {
                 const id = card.dataset.id;
                 const colorData = RIASEC_COLORS.find(c => c.id === id);
 
                 if (state[pool].includes(id)) {
                     card.classList.add('selected');
-                    // Apply dynamic border and glow
                     card.style.borderColor = colorData.hex;
                     card.style.boxShadow = `0 0 15px -3px ${colorData.hex}80, 0 4px 6px -2px ${colorData.hex}40`;
                     card.style.transform = 'scale(1.02) translateY(-4px)';
                 } else {
                     card.classList.remove('selected');
-                    // Reset styles
                     card.style.borderColor = '';
                     card.style.boxShadow = '';
                     card.style.transform = '';
                 }
             });
 
-            // Enable/Disable Next button
             if (state[pool].length === limit) {
                 btn.disabled = false;
                 btn.classList.remove('bg-[#D1BEAF]', 'text-[#7D3722]/60', 'cursor-not-allowed');
@@ -550,42 +511,29 @@
         }
 
         function calculateProfile() {
-            // Reset scores
             const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
 
-            // Preferred: +3 points
             state.preferred.forEach(id => scores[id] += 3);
-
-            // Negative: -1 point
             state.negative.forEach(id => scores[id] -= 1);
-
             state.scores = scores;
-
-            // Sort descending by score
             const sorted = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
-
-            // Top 3 forms the profile
             state.topThree = sorted.slice(0, 3);
             state.profileCode = state.topThree.join('-');
         }
 
         function getMatchScore(programProfile) {
             let score = 0;
-            const userProfile = state.topThree; // ['I', 'A', 'E']
-
-            // programProfile example: ['I', 'C', 'E']
+            const userProfile = state.topThree;
             programProfile.forEach((letter, index) => {
                 if (userProfile[index] === letter) {
-                    score += 3; // Same letter same position
+                    score += 3;
                 } else if (userProfile.includes(letter)) {
-                    score += 1; // Same letter different position
+                    score += 1;
                 }
             });
 
             return score;
         }
-
-        // --- Rendering Functions ---
 
         function renderColorGrid(gridId, pool, limit) {
             const grid = document.getElementById(gridId);
@@ -619,10 +567,7 @@
         }
 
         function renderResults() {
-            // Code
             document.getElementById('result-code').innerText = state.profileCode;
-
-            // Badges
             const badgeContainer = document.getElementById('result-colors-badge');
             badgeContainer.innerHTML = '';
             state.topThree.forEach(id => {
@@ -633,11 +578,9 @@
                 badgeContainer.appendChild(badge);
             });
 
-            // Description
             const primaryType = state.topThree[0];
             document.getElementById('result-description').innerText = PROFILE_DESCRIPTIONS[primaryType] || 'Twój profil wskazuje na unikalną mieszankę cech.';
 
-            // Strengths
             const strengthsList = document.getElementById('result-strengths');
             strengthsList.innerHTML = '';
             const strengths = PROFILE_STRENGTHS[primaryType] || [];
@@ -653,18 +596,15 @@
                 strengthsList.appendChild(li);
             });
 
-            // Programs
             const programsList = document.getElementById('programs-list');
             programsList.innerHTML = '';
 
-            // Calculate matches and sort
             const scoredPrograms = STUDY_PROGRAMS.map(p => ({
                 ...p,
                 score: getMatchScore(p.profile)
             })).sort((a, b) => b.score - a.score).slice(0, 5);
 
             scoredPrograms.forEach(p => {
-                // Match percentage (max score is 9: 3*3)
                 const matchPercent = Math.round((p.score / 9) * 100);
 
                 const card = document.createElement('div');
@@ -686,8 +626,6 @@
                 programsList.appendChild(card);
             });
         }
-
-        // --- Extras ---
 
         function saveAsPDF() {
             window.print();
